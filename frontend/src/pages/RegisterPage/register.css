@@ -1,0 +1,126 @@
+
+.register_page_main_container{
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #f0f4f8, #f0f3fb);
+}
+
+
+
+
+
+
+.register_form_container {
+  width: 35%; 
+  min-width: 300px; 
+  height: auto;
+  border-radius: 15px; 
+  border: 1px solid rgba(155, 33, 119, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 20px;
+  background-color: #ffffff; 
+}
+
+.register_title_box {
+  width: 100%;
+  margin-bottom: 30px; 
+  text-align: center;
+}
+
+.register_title_box h2 {
+  background: linear-gradient(45deg, #ff6b6b, #feca57); 
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 2.5em; 
+  font-weight: bold;
+  color: #333; 
+  padding: 0;  
+  border-radius: 10px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); 
+}
+
+.register_input_box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  margin-bottom: 30px; 
+}
+
+.register_input_box input {
+  width: 85%; 
+  height: 50px; 
+  margin: 12px 0; 
+  outline: none;
+  border: 1px solid #ccc; 
+  border-radius: 8px; 
+  padding: 10px 15px; 
+  font-size: 1em; 
+  transition: border-color 0.3s, box-shadow 0.3s; 
+}
+
+.register_input_box input:focus {
+  border-color: #8e44ad; 
+  box-shadow: 0 0 0 3px rgba(142, 68, 173, 0.2); 
+}
+
+.register_btn_box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 20px; 
+}
+
+.register_btn_box button {
+  cursor: pointer;
+  margin: 0 15px;
+  padding: 12px 25px; 
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1em; 
+  font-weight: bold;
+  transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+}
+
+#register_btn {
+  background-color: #8e44ad; 
+  color: white;
+  box-shadow: 0 4px 15px rgba(142, 68, 173, 0.4); 
+}
+
+#register_btn:hover {
+  background-color: #9b59b6; 
+  transform: translateY(-2px); 
+  box-shadow: 0 6px 20px rgba(142, 68, 173, 0.6); 
+}
+
+#show_login_page_btn {
+  background-color: transparent;
+  color: #8e44ad;
+  border: 2px solid #8e44ad;
+  padding: 12px 25px; 
+  border-radius: 8px; 
+  font-size: 1.1em; 
+  font-weight: bold;
+  cursor: pointer;
+  margin: 0 15px;
+  text-decoration: none; 
+  display: inline-block; 
+  transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s, color 0.3s;
+}
+
+#show_login_page_btn:hover {
+  background-color: rgba(142, 68, 173, 0.1);
+  color: #6c3483;
+  border-color: #6c3483;
+  transform: translateY(-2px);
+}

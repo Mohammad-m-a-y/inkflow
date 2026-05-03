@@ -1,0 +1,10 @@
+starlette
+booktype
+passlib
+python-jose
+sqlalchemy
+fastapi
+pydantic
+psycopg
+pydantic-settings
+fuzzywuzzy

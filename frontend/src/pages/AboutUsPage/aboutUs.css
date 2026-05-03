@@ -1,0 +1,192 @@
+
+/* General page setup */
+.about-us-hero,
+.about-us-mission-vision,
+.about-us-team {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 60px 50px;
+}
+
+/* Hero Section */
+.about-us-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60vh;
+  background: linear-gradient(135deg, #eef2f3, #fff);
+  margin-bottom: 50px; 
+  overflow: hidden;
+}
+
+.about-us-hero-content {
+  max-width: 50%;
+}
+
+.about-us-hero-title {
+  font-size: 3.2em;
+  margin-bottom: 20px;
+  font-weight: bold;
+  color: #333;
+  background: linear-gradient(45deg, #6a11cb, #2575fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+
+.about-us-hero-subtitle {
+  font-size: 1.3em;
+  color: #555;
+  line-height: 1.6;
+}
+
+.about-us-hero-image-container {
+  width: 45%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-us-hero-illustration {
+  max-width: 100%;
+  height: auto;
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Mission & Vision Section */
+.about-us-mission-vision {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around; 
+  background: #ffffff;
+  flex-wrap: wrap;
+  gap: 40px; 
+}
+
+.about-us-mission-content,
+.about-us-vision-content {
+  flex: 1;
+  min-width: 300px; 
+  max-width: 45%; 
+}
+
+.about-us-section-title {
+  font-size: 2.2em;
+  font-weight: bold;
+  margin-bottom: 20px;
+  background: linear-gradient(45deg, #6a11cb, #2575fc);
+  -webkit-text-fill-color: transparent;
+  padding: 0 10px; 
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.about-us-description {
+  font-size: 1.15em;
+  color: #444;
+  line-height: 1.7;
+  margin-bottom: 15px;
+}
+
+/* Team Section */
+.about-us-team {
+  background: #f8f9ff; 
+  text-align: center;
+}
+
+.about-us-team-cards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.about-us-team-card {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+  width: 250px; 
+  text-align: center;
+}
+
+.about-us-team-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 15px;
+  border: 3px solid #6a11cb; 
+}
+
+.about-us-team-name {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.about-us-team-role {
+  font-size: 1.1em;
+  color: #6a11cb;
+  font-weight: 500;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+  .about-us-hero {
+    flex-direction: column-reverse;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .about-us-hero-content {
+    max-width: 100%;
+    margin-top: 30px;
+  }
+  .about-us-hero-title {
+    font-size: 2.8em;
+  }
+  .about-us-hero-image-container {
+    width: 80%;
+    margin-bottom: 30px;
+  }
+
+  .about-us-mission-vision {
+    flex-direction: column;
+    align-items: center;
+  }
+  .about-us-mission-content,
+  .about-us-vision-content {
+    max-width: 90%; 
+  }
+}
+
+@media (max-width: 768px) {
+  .about-us-hero-title {
+    font-size: 2.5em;
+  }
+  .about-us-hero-subtitle {
+    font-size: 1.1em;
+  }
+  .about-us-section-title {
+    font-size: 1.9em;
+  }
+  .about-us-team-card {
+    width: 80%; /* Cards take more width on smaller screens */
+  }
+}
+
+
+/* Re-using the float animation from the original styles */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
