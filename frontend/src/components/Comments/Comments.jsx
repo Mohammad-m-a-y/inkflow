@@ -74,7 +74,6 @@ export default function Comments() {
 
 
     const handleNewCommentSubmit = async (commentData) => {
-        console.log("Submitting new comment:", commentData);
 
         try {
             const response = await api.post(`/posts/${articleId}/comments`, commentData);
@@ -142,7 +141,7 @@ export default function Comments() {
     }
 
 
-    // --- محاسبه کامنت‌های قابل نمایش ---
+  
     const commentsToDisplay = comments?.items
         ? comments.items.slice(0, visibleCommentsCount)
         : [];

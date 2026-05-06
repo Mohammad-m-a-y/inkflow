@@ -11,22 +11,21 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
         const total = totalPages;
         const current = currentPage;
 
-        // اگر تعداد صفحات کمتر یا مساوی 5 باشد، همه را نمایش بده
+       
         if (total <= 5) {
             return [...Array(total).keys()].map(i => i + 1);
         }
 
-        // اگر در ابتدای صفحات باشیم
         if (current <= 3) {
             return [1, 2, 3, 4, "...", total];
         }
 
-        // اگر در انتهای صفحات باشیم
+
         if (current >= total - 2) {
             return [1, "...", total - 3, total - 2, total - 1, total];
         }
 
-        // اگر در وسط صفحات باشیم
+        
         return [1, "...", current, current + 1,current + 2 ,"...", total];
     };
 
@@ -57,7 +56,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
                 &#10094; 
             </button>
 
-            <span> page {currentPage} of {totalPages} </span>
+            <span className='pagination-page-counter'> page {currentPage} of {totalPages} </span>
 
             {generatePageNumbers().map((item, index) => (
                 item === "..." ? (

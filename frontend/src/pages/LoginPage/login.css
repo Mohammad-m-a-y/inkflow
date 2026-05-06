@@ -122,5 +122,39 @@
   transform: translateY(-2px);
 }
 
+.login_error_msg{
+  color: #ed5050;
+}
 
 
+
+
+
+@media (max-width: 768px){
+
+.login_title_box h2{
+  font-size: 2em;
+}
+
+#show_register_page_btn{
+  padding: 10px 7px;
+  font-size: 0.8em;
+}
+
+#login_btn{
+  font-size: 0.8em;
+}
+
+.login_input_box input{
+  font-size: 0.7em;
+  height: 40px;
+}
+
+.login_error_msg{
+  font-size: 0.9em;
+  text-align: center;
+  color: #ed5050;
+}
+
+
+}

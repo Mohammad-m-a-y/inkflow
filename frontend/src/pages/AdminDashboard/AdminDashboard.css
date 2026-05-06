@@ -8,12 +8,40 @@
 
 /* Sidebar */
 .admin-sidebar {
+
+  left: 0;
+  top: 0;
   width: 250px;
   background: linear-gradient(180deg, #6a11cb, #2575fc);
   color: #fff;
   padding: 40px 25px;
+  transition:left 0.3s;
+  z-index: 100;
+}
+
+
+/* for responsive mode */
+.admin-sidebar.open-dashboard {
+  left: 0; 
+}
+
+.dashboard-menu-icon{
+  display: none;
+}
+
+.close-side-bar-icon{
+  display: none;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 1.5em;
+  font-weight: bold;
+  text-align: right;
+  width: 100%;
 
 }
+
+
 
 .sidebar-logo {
   font-size: 1.8em;
@@ -157,20 +185,6 @@
     
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .user-management-actions {
-    flex-direction: column; /* دکمه‌ها زیر هم بیان */
-    align-items: center; /* وسط چین بشن */
-    justify-content: center;
-  }
-  .btn-suspend-all,
-  .btn-unsuspend-all {
-    width: 80%; /* عرض دکمه‌ها رو بیشتر کنیم */
-  }
-}
-
-
 
 
 /* Articles Table */
@@ -215,15 +229,152 @@
   color: white;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .admin-sidebar {
-    display: none;
-  }
-  .admin-main {
+
+
+@media (max-width: 470px) {
+
+   .admin-main{
+    width: 100%;
     padding: 25px;
   }
+
+  .admin-sidebar {
+      position: fixed;
+    height: 100%;
+    left: -250px;
+  }
+
+.dashboard-menu-icon , .close-side-bar-icon{
+  display: block;
+}
+
+
+
+
+  .admin-header h1{
+    font-size: 1.3em;
+  }
+
+  .stat-card h3{
+    font-size: 1em;
+  }
+  .stat-card p{
+    font-size: 1em;
+  }
+
+  .header-right{
+    display: none;
+  }
+  .stats-grid{
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-card{
+    width: 40%;
+    padding: 16px;
+  }
+
+  .user-management-actions {
+    flex-direction: column;  
+    align-items: center;  
+    justify-content: center;
+  }
+  .btn-suspend-all,
+  .btn-unsuspend-all {
+    width: 80%;  
+  }
+
+ .articles-section h2{
+  font-size: 1.4em;
+}
+
+.btn-delete{
+  font-size: 0.7em;
+}
+
+
   .articles-table th, .articles-table td {
     padding: 10px;
+    font-size: 0.8em;
   }
 }
+
+
+/* Responsive */
+@media (min-width: 470px) and (max-width: 768px) {
+
+  .admin-main{
+    width: 100%;
+    padding: 25px;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    height: 100%;
+    left: -250px;
+  }
+
+  .dashboard-menu-icon , .close-side-bar-icon{
+  display: block;
+}
+
+  .admin-header h1{
+    font-size: 1.3em;
+  }
+
+  .stat-card h3{
+    font-size: 1em;
+  }
+  .stat-card p{
+    font-size: 1em;
+  }
+
+  .header-right{
+    display: none;
+  }
+  .stats-grid{
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-card{
+    width: 40%;
+    padding: 16px;
+  }
+
+  .user-management-actions {
+    flex-direction: column;  
+    align-items: center;  
+    justify-content: center;
+  }
+  .btn-suspend-all,
+  .btn-unsuspend-all {
+    width: 80%;  
+  }
+
+ .articles-section h2{
+  font-size: 1.4em;
+}
+
+.btn-delete{
+  font-size: 0.7em;
+}
+
+
+ 
+  .articles-table th, .articles-table td {
+    padding: 14px;
+    font-size: 0.8em;
+  }
+  
+}
+
+
+
+
+

@@ -98,11 +98,28 @@
     align-items: center;
     text-align: center;
     gap: 35px;
+    margin-bottom: 20px;
   }
 
-  .footer-logo,
-  .footer-links,
-  .footer-social {
+  .footer-link-box{
+    margin: 18px 0;
+  }
+
+  .footer-logo{
     width: 100%;
   }
+  .footer-links{
+    width: 100%;
+  }
+  .footer-social {
+    width: 100%;
+    flex-direction: row;
+  }
+
+.social-icon{
+  width: 100%;
+}
+
+ 
+
 }

@@ -6,69 +6,75 @@ import { useAuth } from "../../context/useAuth";
 import api from "../../api/axios";
 import ArticleTable from "./ArticleTable";
 import PasswordConfirmationModal from "../../components/ConfirmationModal/PasswordConfirmationModal";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBars } from "@fortawesome/free-solid-svg-icons";
+
+
 
 
 const AdminDashboard = () => {
 
-  const {logout} = useAuth();
+  const { logout } = useAuth();
 
   const [showModal, setShowModal] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [modalText, setModalText] = useState(null);
-  const [articles , setArticles] = useState(null);
+  const [articles, setArticles] = useState(null);
   const [suspendedAuthors, setSuspendedAuthors] = useState(0)
 
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
 
-  const [showSuspension , setShowSuspension] = useState(false)
-  const [showPasswordmodal , setShowPasswordmodal] = useState(false)
+  const [showSuspension, setShowSuspension] = useState(false)
+  const [showPasswordmodal, setShowPasswordmodal] = useState(false)
 
 
-  
-  useEffect(()=>{
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-    const fetchArticles = async()=>{
-        setArticles(null)
-        setError(null)
-        setLoading(true)
 
-        try{
-          const response = await api.get("/posts",{
-            params:{
-              page: 1,
-              page_size: 10
-            }
-          })
+  useEffect(() => {
 
-          if (response?.data){
-            setArticles(response.data)
+    const fetchArticles = async () => {
+      setArticles(null)
+      setError(null)
+      setLoading(true)
+
+      try {
+        const response = await api.get("/posts", {
+          params: {
+            page: 1,
+            page_size: 10
           }
+        })
 
-
-          const authorsRes = await api.get('/users/paginated',{
-                    params:{
-                        suspension: true
-                    }
-                })
-
-          if(authorsRes?.data?.total){
-            setSuspendedAuthors(authorsRes?.data?.total)
-          }
-
-        } catch(err){
-          console.error("Failed to fetch articles or authors:",err)
-          setError(err)
-        } finally{
-          setLoading(false)
+        if (response?.data) {
+          setArticles(response.data)
         }
+
+
+        const authorsRes = await api.get('/users/paginated', {
+          params: {
+            suspension: true
+          }
+        })
+
+        if (authorsRes?.data?.total) {
+          setSuspendedAuthors(authorsRes?.data?.total)
+        }
+
+      } catch (err) {
+        console.error("Failed to fetch articles or authors:", err)
+        setError(err)
+      } finally {
+        setLoading(false)
+      }
 
     }
 
 
     fetchArticles()
 
-  },[])
+  }, [])
 
 
 
@@ -85,14 +91,14 @@ const AdminDashboard = () => {
 
 
 
-  const handleUnSuspendAll= ()=>{
+  const handleUnSuspendAll = () => {
     setModalText("are sure you want to unsuspend all suspended users?")
-    setConfirm(()=> removeAllSuspension)
+    setConfirm(() => removeAllSuspension)
     setShowModal(true)
   }
 
 
-  const cancelModal = ()=>{
+  const cancelModal = () => {
     setShowModal(false)
     setConfirm(null)
     setModalText(null)
@@ -117,7 +123,7 @@ const AdminDashboard = () => {
 
 
     document.addEventListener('click', handleClickOutside);
-    
+
     // Cleanup listener on component unmount
     return () => {
       document.removeEventListener('click', handleClickOutside);
@@ -125,29 +131,29 @@ const AdminDashboard = () => {
   }, []);
 
 
-  const cancelSospension = () =>{
+  const cancelSospension = () => {
     setShowPasswordmodal(false)
   }
 
 
-  const handleSuspendAll = async(password)=>{
+  const handleSuspendAll = async (password) => {
 
 
-    try{
-        await api.patch('/admin/suspend-all',{password})
+    try {
+      await api.patch('/admin/suspend-all', { password })
 
       alert('All users has been suspended successfuly!')
       cancelSospension(false)
 
-    } catch(err){
+    } catch (err) {
 
-      if(err && err?.response?.status == 400){
+      if (err && err?.response?.status == 400) {
         alert('Invalid password!')
-      }else{
+      } else {
         alert('Failed to suspend all users')
       }
-      
-      console.error("Failed to suspend all users:",err)
+
+      console.error("Failed to suspend all users:", err)
 
     }
 
@@ -155,18 +161,18 @@ const AdminDashboard = () => {
 
 
 
-  const removeAllSuspension = async()=>{
+  const removeAllSuspension = async () => {
 
-    try{
+    try {
       api.patch('/admin/un-suspend-all')
       alert('All suspensions have been removed successfuly!')
 
-    } catch(err){
-      console.error("Failed to remove suspension:",err)
+    } catch (err) {
+      console.error("Failed to remove suspension:", err)
       alert('Failed to remove suspension.')
-      
-    } finally{
-            setShowModal(false)
+
+    } finally {
+      setShowModal(false)
       setConfirm(null)
       setModalText(null)
     }
@@ -174,33 +180,65 @@ const AdminDashboard = () => {
   }
 
 
-  
 
-  if(loading){
+
+  const toggleMenu = () => {
+    setIsMenuOpen(prev => !prev);
+  };
+
+
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+  };
+
+
+
+  const handleActiveEmergencySuspension = () => {
+    setShowSuspension(true)
+    setIsMenuOpen(false)
+
+  }
+
+
+
+
+
+  if (loading) {
     return <div>Loading...</div>
   }
 
-  if(error){
+  if (error) {
     return <div>{error}</div>
   }
-
 
 
   return (
     <div className="admin-dashboard">
       {/* Sidebar */}
-      <aside className="admin-sidebar">
+      <aside className={`admin-sidebar ${isMenuOpen ? 'open-dashboard' : ''}`} >
+
+        {/* for respomsive mode */}
+        <button className="close-side-bar-icon" onClick={()=> setIsMenuOpen(false)}>
+          &times;
+        </button>
+
         <h2 className="sidebar-logo"><Link to='/'>Inkflow Admin</Link></h2>
         <nav className="sidebar-nav">
-          <Link to="/admin-dashboard" className="sidebar-link active">Dashboard</Link>
+          <Link to="/profile" className="sidebar-link active">Profile</Link>
           <Link to="/articles">Articles</Link>
           <Link to="/authors">Authors</Link>
           <Link to='/authors/suspended-authors'>Suspended Authors</Link>
           <Link to='/admin/audit-logs'>Audit Logs</Link>
           <Link onClick={handleLogout}>Logout</Link>
-          <Link onClick={() => setShowSuspension(true)}>Active Emergency Suspension</Link>
+          <Link onClick={handleActiveEmergencySuspension}>Active Emergency Suspension</Link>
         </nav>
       </aside>
+
+      {/* menu fo responsive mode */}
+
+      {isMenuOpen && <div className="menu-overlay" onClick={closeMenu}></div>}
+
+
 
       {/* Main content */}
       <main className="admin-main">
@@ -214,6 +252,13 @@ const AdminDashboard = () => {
               className="admin-avatar"
             />
           </div>
+
+          {/* responsive mode menu */}
+
+          <div className="dashboard-menu-icon" onClick={toggleMenu}>
+            <FontAwesomeIcon icon={faBars} />
+          </div>
+
         </header>
 
         {/* Stat cards */}
@@ -239,16 +284,16 @@ const AdminDashboard = () => {
         {/* Suspend/Unsuspend Buttons */}
         {showSuspension && (
           <section className="user-management-actions">
-            <button className="btn-suspend-all" onClick={()=> setShowPasswordmodal(true)}>Suspend All Users</button>
+            <button className="btn-suspend-all" onClick={() => setShowPasswordmodal(true)}>Suspend All Users</button>
             <button className="btn-unsuspend-all" onClick={handleUnSuspendAll}>Unsuspend All Users</button>
           </section>
         )}
-        
+
 
         {/* Article Table */}
         {articles && <ArticleTable articlesData={articles} />}
-        
-        
+
+
       </main>
 
       {/* confirmation modal */}
@@ -259,19 +304,19 @@ const AdminDashboard = () => {
           mainText={modalText}
           confirmText={"confirm"}
           cancelText={"cancel"}
-          
+
         />
       )}
 
       {/* confirmation modal for suspend all */}
-      { showPasswordmodal && (
+      {showPasswordmodal && (
         <PasswordConfirmationModal
-        title="Suspend all users" 
-        onClose={cancelSospension}
-        onConfirm={handleSuspendAll}
+          title="Suspend all users"
+          onClose={cancelSospension}
+          onConfirm={handleSuspendAll}
         />
       )}
-      
+
 
     </div>
   );

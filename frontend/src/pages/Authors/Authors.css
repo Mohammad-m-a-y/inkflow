@@ -108,7 +108,10 @@
     padding: 60px 20px;
   }
   .authors-hero-title {
-    font-size: 2.5em;
+    font-size: 2em;
+  }
+  .authors-hero-subtitle{
+    font-size: 1.2em;
   }
   .authors-grid {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));

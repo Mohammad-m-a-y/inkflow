@@ -148,3 +148,20 @@
 
 
 
+
+
+@media (max-width: 768px){
+  .page-title{
+    font-size: 1.4em;
+  }
+
+  .form-label, .title-input{
+    font-size: 1em;
+  }
+
+  .image-input{
+    font-size: 0.8em;
+  }
+
+
+}

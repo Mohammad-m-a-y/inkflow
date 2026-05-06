@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 
 
 function SearchSuggestions({ suggestions}) {
+
+  
  
   return (
     <div className="suggestions-dropdown">

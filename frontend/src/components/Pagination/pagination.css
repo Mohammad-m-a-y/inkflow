@@ -57,20 +57,48 @@
 
 
 
-/* استایل برای صفحه کوچکتر، اگر لازم شد */
-@media (max-width: 768px) {
+
+@media (max-width: 470px) {
     .pagination {
-        justify-content: space-between; /* دکمه‌ها رو پخش می‌کنه */
+        gap: 10px;
         padding: 0 10px;
     }
 
+    .pagination-page-counter{
+        display: none;
+    }
+
     .pagination button {
-        padding: 6px 10px; /* کمی کوچکتر */
+        padding: 6px 10px;  
+        font-size: 11px;
+    }
+
+    .pagination span {
+        font-size: 11px;
+    }
+
+  }
+
+
+
+  
+@media (min-width:470px) and (max-width: 768px) {
+    .pagination {
+        gap: 12px;
+        padding: 0 10px;
+    }
+
+    .pagination-page-counter{
+        display: block;
+    }
+
+    .pagination button {
+        padding: 5px 10px;
         font-size: 13px;
     }
 
     .pagination span {
-        font-size: 13px;
+        font-size: 11px;
     }
 
   }

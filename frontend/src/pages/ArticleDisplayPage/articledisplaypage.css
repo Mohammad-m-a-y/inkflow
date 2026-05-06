@@ -190,10 +190,10 @@
 .article-sidebar {
   flex-shrink: 0; 
   width: 30%; 
-  background-color: #f8f9ff; /* Match the author spotlight background */
+  background-color: #f8f9ff;  
   padding: 30px;
   border-radius: 15px;
-  height: fit-content; /* Adjust height to content */
+  height: fit-content;  
 }
 
 /* Re-using Author Spotlight styles for consistency */
@@ -202,11 +202,11 @@
   padding: 25px;
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(0,0,0,0.07);
-  text-align: center; /* Center align within the sidebar card */
+  text-align: center; 
 }
 
 .author-profile-spotlight-image-article{
-  width: 60%;
+  width: 130px;
   height: 130px;
   border-radius: 50%;
   margin-bottom: 15px;
@@ -245,18 +245,18 @@
 
 
 .other-articles-section {
-  background-color: #fefefe; /* Slightly different background */
+  background-color: #fefefe;  
   border: 1px solid #eee;
   border-radius: 8px;
   padding: 20px;
-  margin-top: 30px; /* Space above this section */
+  margin-top: 30px;  
 }
 
 .other-articles-title {
   font-size: 1.3em;
   color: #333;
   margin-bottom: 20px;
-  border-bottom: 1px solid #eee; /* Separator line */
+  border-bottom: 1px solid #eee;  
   padding-bottom: 10px;
 }
 
@@ -349,6 +349,14 @@
 
 
 
+.edit-button-container-responsive{
+  display: none;
+}
+
+
+
+
+
 
 
 /* --- Responsive Adjustments --- */
@@ -362,19 +370,36 @@
   .article-content-section {
     flex-direction: column; /* Stack content and sidebar */
     padding: 40px 20px;
+    align-items: center;
   }
   .article-sidebar {
     min-width: auto;
-    width: 100%; /* Full width sidebar */
+    width: 80%;  
     margin-top: 30px;
   }
   .article-body {
     padding: 30px;
+    width: 80%;
   }
   .comments-section {
     padding: 40px 20px;
   }
+
+
+  .edit-button-container{
+    display: none;
+  }
+
+
+.edit-button-container-responsive{
+  display: flex;
 }
+
+
+
+}
+
+
 
 @media (max-width: 768px) {
   .article-title {
@@ -391,26 +416,30 @@
     width: 40px;
     height: 40px;
   }
+
+  .author-profile-spotlight-image-article{
+    width: 130px;
+  }
+
   .article-author-info {
     font-size: 1em;
   }
-  .article-body, .comments-section {
-    padding: 20px;
-  }
-  .comments-list {
+  .article-body{
     width: 100%;
   }
-  .comment {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+  .article-body {
+    padding: 20px;
   }
-  .comment-author-avatar img {
-    width: 45px;
-    height: 45px;
+
+
+.edit-button-container{
+    display: none;
   }
-  .comment-meta {
-    flex-direction: column;
-    gap: 5px;
-  }
+
+
+.edit-button-container-responsive{
+  display: flex;
+}
+
+
 }

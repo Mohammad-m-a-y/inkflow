@@ -74,12 +74,12 @@ export default function RegisterPage(){
                 onChange={(e) => setPassword(e.target.value)}
                 />
 
-                <input type="text" placeholder="repeat password" id="register_password_repeat_input" value={passWordRepeat}
+                <input type="text" placeholder="confirm password" id="register_password_repeat_input" value={passWordRepeat}
                 onChange={(e) => setPassWordRepeat(e.target.value)}
                 />
             </div>
 
-            {error && <div style={{color:"red"}}>{error}</div>}
+            {error && <div className="register-error">{error}</div>}
 
             <div className="register_btn_box">
                 <button id="register_btn" type="submit" onClick={handleRegister}>register</button>

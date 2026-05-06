@@ -1,11 +1,12 @@
-import { Link, useNavigate  } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./nav.css"
 import { useAuth } from "../../context/useAuth";
-import { useState, useRef ,useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import SearchSuggestions from "./SearchSuggestions";
 import api from "../../api/axios";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faBars } from "@fortawesome/free-solid-svg-icons";
+import SideMenu from "./SideMenu";
 
 
 
@@ -14,31 +15,33 @@ export default function Nav() {
 
     const { user } = useAuth()
     const [searchTerm, setSearchTerm] = useState("");
-    const [suggestions, setSuggestions] = useState([]); 
+    const [suggestions, setSuggestions] = useState([]);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const searchContainerRef = useRef(null);
 
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 
-    
+
+
 
     const fetchSuggestions = async (query) => {
         setLoading(true);
         try {
-  
+
             const response = await api.get('posts/search', {
                 params: {
                     query: query,
-                    limit: 5 
+                    limit: 5
                     // pagination
                 }
             });
 
-            return response.data.items || response.data; 
+            return response.data.items || response.data;
         } catch (error) {
             console.error("Error fetching suggestions:", error);
-            return []; 
+            return [];
         } finally {
             setLoading(false);
         }
@@ -78,7 +81,7 @@ export default function Nav() {
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (searchContainerRef.current && !searchContainerRef.current.contains(event.target)) {
-                setSuggestions([]); 
+                setSuggestions([]);
             }
         };
 
@@ -89,10 +92,19 @@ export default function Nav() {
     }, []);
 
 
+    const toggleMenu = () => {
+        setIsMenuOpen(prev => !prev);
+    };
+
+
+    const closeMenu = () => {
+        setIsMenuOpen(false);
+    };
+
 
 
     return (
-        <div className="nav_main_container">
+        <nav className="nav_main_container">
 
             <div className="nav_left_side">
                 <h1><Link to="/">Inkflow</Link></h1>
@@ -105,14 +117,10 @@ export default function Nav() {
                         type="text"
                         placeholder="Search articles..."
                         className="nav_search_input"
-                        value={searchTerm} 
+                        value={searchTerm}
                         onChange={handleSearchChange}
-                        onKeyDown={handleKeyDown} 
+                        onKeyDown={handleKeyDown}
                     />
-                    {/* <button className="nav_search_button" onClick={handleSearch}> 
-                    <FaSearch />
-                     </button>  */}
-
 
                     {/* search suggestions */}
 
@@ -121,21 +129,45 @@ export default function Nav() {
                         <SearchSuggestions suggestions={suggestions} />
                     )}
 
+                    {!loading && 
                     <button className="nav_search_button" onClick={handleSearch}>
-                       <FontAwesomeIcon icon={faSearch} />
+                        <FontAwesomeIcon icon={faSearch} />
                     </button>
+                    }
+
+
                 </div>
 
-                <Link to="/" className="nav_links">Home</Link>
-                <Link to="/articles" className="nav_links">Articles</Link>
-                <Link to="/authors" className="nav_links">Authors</Link>
 
-                {(user && user.role === 'admin') && <Link to="/admin-dashboard" className="nav_links">Admin Dashboard</Link>}
+                <div className="nav_links_desktop">
 
-                {user ? <Link to="/profile" className="nav_links">Profile</Link> : <Link to="/login" className="nav_links">Login</Link>}
+                    <Link to="/" className="nav_links">Home</Link>
+                    <Link to="/articles" className="nav_links">Articles</Link>
+                    <Link to="/authors" className="nav_links">Authors</Link>
+
+                    {(user && user.role === 'admin') && <Link to="/admin-dashboard" className="nav_links">Admin Dashboard</Link>}
+
+                    {user ? <Link to="/profile" className="nav_links">Profile</Link> : <Link to="/login" className="nav_links">Login</Link>}
+
+                    {isMenuOpen && <div className="menu-overlay" onClick={closeMenu}></div>}
+
+                </div>
+
+                {/* side menu in responsive mode */}
+                <div className="side-menu-icon" onClick={toggleMenu}>
+                    <FontAwesomeIcon icon={faBars} />
+                </div>
+
+
+                {isMenuOpen && <div className="menu-overlay" onClick={closeMenu}></div>}
+
+
+                <SideMenu user={user} onCloseMenu={closeMenu} isOpen={isMenuOpen} />
+
+
             </div>
 
-        </div>
+        </nav>
     )
 
 }

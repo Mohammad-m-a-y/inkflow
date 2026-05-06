@@ -217,6 +217,22 @@ function ArticleDisplayPage() {
       <main className="article-content-section">
         <div className="article-body" dangerouslySetInnerHTML={{ __html: article.content }} />
 
+        {/* buttons for responsive mode */}
+        {(isOwner || isAdmin) && (
+          <div className="edit-button-container-responsive"> {/* Wrapper for styling */}
+
+            {isOwner && (
+              <Link className="edit-button-final" to={`/articles/edit-article/${article.id}`}> {/* New class name */}
+                Edit article
+              </Link>
+            )}
+
+            <button className='delete-article-display-page' onClick={handleDelete}>Delete article</button>
+          </div>
+        )}
+
+
+
         <aside className="article-sidebar">
           {/* Author Spotlight Card */}
           <div className="author-spotlight-card-article-page">

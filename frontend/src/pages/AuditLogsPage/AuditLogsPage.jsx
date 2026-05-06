@@ -111,14 +111,14 @@ function AuditLogs() {
 
               </tr>
             </thead>
-            <tbody>
+            <tbody className="audit-table-body">
               {logItems.map((log) => (
                 <tr key={log.id}>
-                  <td onClick={()=> showProfile(log.actor_id)} style={{cursor:"pointer"}}>{log.actor_id || "Unknown"}</td>
-                  <td>{log?.ip_address}</td>
-                  <td>{log.action}</td>
-                  <td>{log.target || "-"}</td>
-                  <td>{format(new Date(log.created_at), 'yyyy-MM-dd')}</td>
+                  <td data-label="User ID" onClick={()=> showProfile(log.actor_id)} style={{cursor:"pointer"}}>{log.actor_id || "Unknown"}</td>
+                  <td data-label="IP Address" >{log?.ip_address}</td>
+                  <td data-label="Action" >{log.action}</td>
+                  <td data-label="Target" >{log.target || "-"}</td>
+                  <td data-label="Date" >{format(new Date(log.created_at), 'yyyy-MM-dd')}</td>
                 </tr>
               ))}
             </tbody>

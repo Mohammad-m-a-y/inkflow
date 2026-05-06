@@ -191,8 +191,15 @@ function ProfilePage() {
   const handleSaveBio = async () => {
 
     try {
-      await api.put('/users/me/update', {
-        bio: bioText
+
+      const formData = new FormData();
+
+      formData.append("bio", bioText)
+
+      await api.put('/users/me/update', formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       })
 
       setEditBio(false)
@@ -338,7 +345,7 @@ function ProfilePage() {
 
               )}
 
-              {isOwner && (
+              {(isOwner && !editBio) && (
                 <button className="edit-bio-btn" onClick={() => setEditBio(true)}>
                   <FontAwesomeIcon icon={faEdit} />
                 </button>

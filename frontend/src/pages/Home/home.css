@@ -50,6 +50,7 @@
   transition: all 0.3s ease;
   text-decoration: none;
   display: inline-block;
+  margin: 5px 0 5px 15px;
 }
 
 .hero-cta-buttons .btn-primary {
@@ -91,8 +92,6 @@
 }
 
 
-
-/* 
 @keyframes float {
   0% {
     transform: translateY(0px);
@@ -115,29 +114,29 @@
   }
 
   .hero-content {
-    max-width: 100%;
+    max-width: 90%;
     margin-top: 30px;
   }
 
   .hero-title {
-    font-size: 2.5em;
+    font-size: 2em;
   }
 
   .hero-subtitle {
-    font-size: 1.1em;
+    font-size: 1em;
   }
 
   .hero-cta-buttons .btn {
     margin-left: 0;
     margin-bottom: 10px;
-    width: 80%;
+    width: 70%;
     padding: 10px 20px;
   }
 
   .hero-image-container {
     width: 80%; 
   }
-} */
+} 
 
 
 
@@ -201,6 +200,12 @@
   .about-content {
     max-width: 100%;
   }
+  .about-description{
+    font-size: 1em;
+  }
+  .about-title{
+    font-size: 2em;
+  }
   .about-image-container {
     width: 80%;
     margin-top: 25px;
@@ -243,7 +248,7 @@
   gap: 25px;
 }
 
-.author-avatar {
+.author-spotlight-card .author-avatar {
   width: 140px;
   height: 140px;
   border-radius: 100px;
@@ -287,6 +292,31 @@
   .author-info {
     text-align: center;
   }
+  .author-spotlight-card{
+    flex-direction: column;
+    padding: 20px;
+  }
+  .author-spotlight{
+    padding: 80px 30px;
+  }
+
+  .author-title{
+    font-size: 2em;
+    border-radius: 10px;
+  }
+
+  .author-name{
+    font-size: 1.2em;
+  }
+  .author-bio{
+    font-size: 0.9em;
+  }
+
+  .author-spotlight-card .author-avatar{
+    width: 100px;
+    height: 100px;
+  }
+
 }
 
 
