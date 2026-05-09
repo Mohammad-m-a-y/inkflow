@@ -1,10 +1,9 @@
 import math
-
 from sqlalchemy.orm import Session
 from app.exceptions.custom import (BadRequestError, NotFoundError)
 from app.repositories.audit_log_repository import AuditRepository
 from app.services.base_service import BaseService
-
+from datetime import datetime
 
 
 
@@ -37,16 +36,35 @@ class AuditLogService(BaseService):
             raise
 
 
-    def get_audit_logs(self, actor_id:int = None, page:int = 1 , page_size:int = 10):
+    def get_audit_logs(self, actor_id:int = None, page:int = 1 , page_size:int = 10,
+                         start_date: datetime | None = None, end_date: datetime | None = None
+                         ):
+        
         if page < 1 or page_size < 1  :
             raise BadRequestError('page and page size must be greater than 0')
 
         offset = (page - 1) * page_size
 
+
+        if isinstance(start_date, str):
+            try:
+                start_date = datetime.fromisoformat(start_date)
+            except ValueError:
+                raise BadRequestError("Invalid start_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
+        if isinstance(end_date, str):
+            try:
+                end_date = datetime.fromisoformat(end_date)
+            except ValueError:
+                raise BadRequestError("Invalid end_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
+
+
+
         items , total = self.audit_repo.get_logs(
             actor_id=actor_id,
             offset=offset,
             limit=page_size,
+            start_date=start_date,
+            end_date=end_date
         )
 
         total_pages = math.ceil(total / page_size) if total else 0

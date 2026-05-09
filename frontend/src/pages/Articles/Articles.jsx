@@ -3,10 +3,11 @@ import Nav from '../../components/Nav/Nav';
 import Footer from '../../components/Footer/Footer';
 import ArticleCard from './ArticleCard';
 import api from "../../api/axios"
-import { useEffect, useState , useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Pagination from '../../components/Pagination/Pagination';
-import { useParams, useSearchParams  } from 'react-router-dom'; 
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
+import DateRangePicker from '../../components/DateRangePicker/DateRangePicker';
 
 
 
@@ -15,7 +16,7 @@ import { useAuth } from '../../context/useAuth';
 function Articles() {
 
     const { authorId } = useParams();
-    const [searchParams] = useSearchParams(); 
+    const [searchParams] = useSearchParams();
     const query = searchParams.get('query') || '';
 
     const [articlesData, setArticlesData] = useState();
@@ -28,40 +29,57 @@ function Articles() {
     const { user, logout, loading: authLoading } = useAuth();
 
 
+    // for date filtering
+    const [startDate, setStartDate] = useState(null);
+    const [endDate, setEndDate] = useState(null);
 
-    const fetchArticles =  useCallback(async (page = 1) => {
+
+
+    const fetchArticles = useCallback(async (page = 1) => {
         setLoading(true);
         setError(null);
         try {
 
             let response;
 
-            if (query) { 
-              
-  
-                response = await api.get('/posts/search', { 
+            const params = {
+                page: page,
+                page_size: 12,
+            };
+
+
+            if (startDate) {
+                params.start_date = startDate.toISOString();
+            }
+            if (endDate) {
+                params.end_date = endDate.toISOString();
+            }
+
+
+            if (query) {
+
+
+                response = await api.get('/posts/search', {
                     params: {
+                        ...params,
                         query: query,
-                        page: page,
-                        limit: 12,
                     }
                 });
 
             } else {   // if query dosen't exixt
-                response = await api.get('/posts', { 
-                    params: {                    
-                        page: page,
-                        limit: 12,
-                        author_id:authorId
-                    }
+
+                params.author_id = authorId
+                response = await api.get('/posts', {
+                    params: params
                 });
-                
+
             }
 
 
-            setArticlesData(response?.data); 
+            setArticlesData(response?.data);
+            console.log(response?.data)
 
-            if(authorId){
+            if (authorId) {
                 const authorRes = await api.get(`/users/${authorId}`)
                 setAuthor(authorRes?.data)
             }
@@ -72,35 +90,52 @@ function Articles() {
         } finally {
             setLoading(false);
         }
-    }, [authorId, query]);
+    }, [authorId, query, startDate, endDate]);
 
 
     useEffect(() => {
         fetchArticles(currentPage);
-    }, [currentPage, fetchArticles, query]);
+    }, [currentPage, fetchArticles, query, startDate, endDate]);
+
+
+
+
+    // Handle date change events
+
+    const handleStartDateChange = (date) => {
+        setStartDate(date);
+        setCurrentPage(1);
+    };
+
+
+    const handleEndDateChange = (date) => {
+        setEndDate(date);
+        setCurrentPage(1);
+    };
+
 
 
 
     const handleDeleteArticle = async (articleId) => {
-  
+
         if (!user || !user.id || !articleId) {
             alert("You must be logged in to delete articles.");
             return;
         }
 
-    const articleToDelete = articlesData?.items?.find(article => article.id === articleId);
-    if (!articleToDelete) {
-        setError("Article not found.");
-        return;
-    }
+        const articleToDelete = articlesData?.items?.find(article => article.id === articleId);
+        if (!articleToDelete) {
+            setError("Article not found.");
+            return;
+        }
 
-    const isAdmin = user.role === 'admin';
-    const isOwnArticle = user.id === articleToDelete.author_id;
+        const isAdmin = user.role === 'admin';
+        const isOwnArticle = user.id === articleToDelete.author_id;
 
-    if (!isAdmin && !isOwnArticle) {
-        alert("You do not have permission to delete this article.");
-        return;
-    }
+        if (!isAdmin && !isOwnArticle) {
+            alert("You do not have permission to delete this article.");
+            return;
+        }
 
 
 
@@ -129,8 +164,8 @@ function Articles() {
             if (currentItems.length === 0 && currentPage > 1 && articlesData?.total_pages > 1) {
                 setCurrentPage(currentPage - 1);
             } else if (currentItems.length === 0 && articlesData?.total_pages === 1) {
-                 
-                 setArticlesData({ items: [], total_pages: 0, totalItems: 0 });
+
+                setArticlesData({ items: [], total_pages: 0, totalItems: 0 });
             }
 
         } catch (err) {
@@ -138,7 +173,7 @@ function Articles() {
 
             if (err.response && err.response.status === 403) {
                 alert("You don't have permission to delete this article.");
-                logout(); 
+                logout();
             } else {
                 setError("Failed to delete article. Please try again later.");
             }
@@ -168,16 +203,16 @@ function Articles() {
 
     let heroTitle = "Inkflow Articles";
 
-    if (authorId ) {
+    if (authorId) {
         heroTitle = `Articles by ${author.username || 'Unknown Author'}`;
     }
 
-    if(query && articlesData.items.length){
-        heroTitle= `Results For: ${query}`;
-    } 
-    
-    if (query && !articlesData.items.length){
-        heroTitle= `No Results for: ${query}`;
+    if (query && articlesData.items.length) {
+        heroTitle = `Results For: ${query}`;
+    }
+
+    if (query && !articlesData.items.length) {
+        heroTitle = `No Results for: ${query}`;
     }
 
 
@@ -198,9 +233,20 @@ function Articles() {
 
             {/* Articles List Section */}
             <section className="articles-list-section">
-                {/* Optional: Search and Filter Bar could go here */}
-                {/* <div className="search-filter-bar"> ... </div> */}
 
+                {/* date filter bar */}
+                    
+                 <div className='filter-date-container'>
+                 <DateRangePicker
+                    startDate={startDate}
+                    endDate={endDate}
+                    onStartDateChange={handleStartDateChange}
+                    onEndDateChange={handleEndDateChange}
+                 />
+                </div>
+
+
+                {/* article cards */}
                 <div className="articles-grid">
                     {(articles.length > 0) && (
                         articles.map(a => {
@@ -216,18 +262,18 @@ function Articles() {
                                     author={a.author}
                                     date={a.created_at}
                                     authorName={a.author.username}
-                                    image ={a.image}
+                                    image={a.image}
                                     isOwnArticle={isOwnArticle}
-                                    isAdmin ={isAdmin }
+                                    isAdmin={isAdmin}
                                     onDelete={() => handleDeleteArticle(a.id)}
                                 />
                             );
                         })
                     )}
-                    
+
                 </div>
 
-                { (articles.length === 0 ) && (<div style={{textAlign:"center"}}>No article found.</div>)}
+                {(articles.length === 0) && (<div style={{ textAlign: "center" }}>No article found.</div>)}
 
                 {/* Pagination UI */}
                 <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />

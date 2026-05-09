@@ -1,12 +1,14 @@
 from fastapi import APIRouter, Depends, Query, File, UploadFile, Form
 from app.models import User
-from app.schemas.post_schema import CreatePost, PostResponse, PaginatedPostResponse
+from app.schemas.post_schema import PostResponse, PaginatedPostResponse
 from app.dependencies.current_user_dependency import get_current_user
 from app.dependencies.post_dependency import get_post_service
 from app.dependencies.role_dependency import require_role
 from app.dependencies.rate_limiter_dependency import user_rate_limiter , ip_rate_limiter
 from app.schemas.comment_schema import CommentCreate, CommentResponse, PaginatedComments
 from app.dependencies.comment_dependency import get_comment_service
+from datetime import datetime
+
 
 
 
@@ -55,12 +57,15 @@ def create_post(
 
 @router.get("/", response_model=PaginatedPostResponse, dependencies=[Depends(get_posts_rate_limiter)] ,status_code=200)
 def get_posts(page: int = Query(1 , ge=1), page_size: int = Query(10, ge=1, le=100),
+              start_date: datetime | None = None, end_date: datetime | None = None,
               author_id: int | None = Query(None), post_service = Depends(get_post_service)
               ):
     return post_service.get_paginated(
         page=page,
         page_size=page_size,
-        author_id=author_id
+        author_id=author_id,
+        start_date=start_date,
+        end_date=end_date
     )
 
 
@@ -84,6 +89,9 @@ def search_posts_endpoint(
 
 @router.get("/{post_id}", response_model=PostResponse, dependencies=[Depends(get_single_post_rate_limiter)] ,status_code=200)
 def get_single_post(post_id: int, post_service = Depends(get_post_service)):
+
+    post_service.increment_post_view(post_id= post_id)
+    
     return post_service.get_post_by_id(post_id)
 
 

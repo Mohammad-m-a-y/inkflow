@@ -2,6 +2,8 @@ from sqlalchemy.orm import  Session , joinedload
 from app.models.post_model import Post
 from sqlalchemy import or_, and_, func ,case 
 from fuzzywuzzy  import process
+from datetime import datetime
+
 
 
 class PostRepository:
@@ -19,11 +21,23 @@ class PostRepository:
         return self.db.query(Post).filter(Post.id == post_id).first()
 
 
-    def get_paginated_posts(self , limit:int, offset: int, author_id:int | None = None):
+    def get_paginated_posts(self , limit:int, offset: int, author_id:int | None = None, 
+                            start_date: datetime | None = None, end_date: datetime | None = None
+                            ):
+        
         base_query = self.db.query(Post).options(joinedload(Post.author))
 
         if author_id is not None :
             base_query = base_query.filter(Post.author_id == author_id)
+
+        if start_date and end_date:
+            base_query = base_query.filter(Post.created_at.between(start_date, end_date))
+        elif start_date:
+            base_query = base_query.filter(Post.created_at >= start_date)
+        elif end_date:
+            base_query = base_query.filter(Post.created_at <= end_date)
+
+
 
         total = base_query.order_by(None).count()
 
@@ -36,6 +50,14 @@ class PostRepository:
         )
 
         return items, total
+    
+
+    def view(self, post_id:int) -> Post:
+        post = self.db.query(Post).filter(Post.id == post_id).first()
+
+        post.view += 1
+
+        return post
 
 
     def update(self, post: Post, **kwargs) -> Post:

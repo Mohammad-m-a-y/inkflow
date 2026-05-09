@@ -8,6 +8,7 @@ from app.services.base_service import BaseService
 from app.core.audit_log_decorator import audit_log
 from app.core.image import save_image, delete_image
 from fastapi import File, UploadFile
+from datetime import datetime
 
 
 
@@ -42,6 +43,29 @@ class PostService(BaseService):
             raise
 
 
+
+    def increment_post_view(self, post_id: int):
+        if not post_id:
+            raise BadRequestError('post_id is required')
+
+        post = self.repo.get_by_id(post_id=post_id)
+        if not post:
+            raise NotFoundError('post not found')
+    
+        try:
+            updated = self.repo.view(post_id=post_id)
+            
+            self.db.commit()
+            self.db.refresh(updated)
+            return updated
+        
+        except Exception:
+            self.db.rollback()
+            raise Exception("Failed to update post views")
+
+
+
+
     def get_post_by_id(self, post_id: int):
         if not post_id :
             raise BadRequestError('post_id is are required')
@@ -52,7 +76,9 @@ class PostService(BaseService):
         return post
 
 
-    def get_paginated(self, page:int = 1 , page_size:int = 10, author_id:int | None = None) -> dict:
+    def get_paginated(self, page:int = 1 , page_size:int = 10, author_id:int | None = None,
+                      start_date: datetime | None = None, end_date: datetime | None = None
+                      ) -> dict:
         if page < 1 or page_size < 1  :
             raise BadRequestError('page and page size must be greater than 0')
 
@@ -64,7 +90,21 @@ class PostService(BaseService):
 
         offset = (page - 1) * page_size
 
-        items , total = self.repo.get_paginated_posts(author_id=author_id, limit=page_size, offset=offset)
+
+        if isinstance(start_date, str):
+            try:
+                start_date = datetime.fromisoformat(start_date)
+            except ValueError:
+                raise BadRequestError("Invalid start_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
+        if isinstance(end_date, str):
+            try:
+                end_date = datetime.fromisoformat(end_date)
+            except ValueError:
+                raise BadRequestError("Invalid end_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
+
+
+
+        items , total = self.repo.get_paginated_posts(author_id=author_id, limit=page_size, offset=offset, start_date=start_date,end_date=end_date)
         if not items :
             return{
             "items": [],

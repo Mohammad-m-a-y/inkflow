@@ -1,6 +1,7 @@
- 
 from sqlalchemy.orm import Session
 from app.models.audit_log import AuditLog
+from datetime import datetime
+
 
 
 
@@ -29,12 +30,23 @@ class AuditRepository:
 
 
 
-    def get_logs(self,limit:int, offset: int, actor_id:int | None = None):
+    def get_logs(self,limit:int, offset: int, actor_id:int | None = None,
+                 start_date: datetime | None = None, end_date: datetime | None = None
+                 ):
+        
         base_query=self.db.query(AuditLog)
 
 
         if actor_id is not None:
             base_query = base_query.filter(AuditLog.actor_id == actor_id)
+
+        if start_date and end_date:
+            base_query = base_query.filter(AuditLog.created_at.between(start_date, end_date))
+        elif start_date:
+            base_query = base_query.filter(AuditLog.created_at >= start_date)
+        elif end_date:
+            base_query = base_query.filter(AuditLog.created_at <= end_date)
+
 
         total = base_query.order_by(None).count()
 

@@ -7,6 +7,7 @@ from app.schemas.user_schema import MakeAdminRequest,CurrentUserResponse, GetUse
 from app.dependencies.current_user_dependency import get_current_user
 from app.models.user_model import User
 from app.dependencies.rate_limiter_dependency import user_rate_limiter
+from datetime import datetime
 
 
 
@@ -32,9 +33,11 @@ router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(requir
 def get_audit_logs(actor_id:int | None = Query(None),
                    page:int = Query(1, ge= 1),
                    page_size:int = Query(10, ge= 1, le= 100),
+                   start_date: datetime | None = None,
+                   end_date: datetime | None = None,
                    audit_service = Depends(get_audit_log_service)
 ):
-    return audit_service.get_audit_logs(actor_id=actor_id, page=page, page_size=page_size)
+    return audit_service.get_audit_logs(actor_id=actor_id, page=page, page_size=page_size, start_date= start_date, end_date= end_date)
 
 
 
