@@ -7,6 +7,8 @@ import Pagination from "../../components/Pagination/Pagination";
 import "./AuditLogs.css";
 import { format } from 'date-fns';
 import { useNavigate } from "react-router-dom";
+import DateRangePicker from '../../components/DateRangePicker/DateRangePicker';
+
 
 
 
@@ -15,6 +17,12 @@ function AuditLogs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+
+
+  // for date filtering
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
+
 
   const navigate = useNavigate();
 
@@ -27,6 +35,8 @@ function AuditLogs() {
           params: {
             page,
             page_size: 15,
+            start_date: startDate,
+            end_date: endDate
           },
         });
 
@@ -41,7 +51,7 @@ function AuditLogs() {
     };
 
     fetchLogs(currentPage);
-  }, [currentPage]);
+  }, [currentPage, startDate, endDate]);
 
 
 
@@ -68,6 +78,22 @@ function AuditLogs() {
     }
 
   }
+
+
+
+    // Handle date change events
+
+    const handleStartDateChange = (date) => {
+        setStartDate(date);
+        setCurrentPage(1);
+    };
+
+
+    const handleEndDateChange = (date) => {
+        setEndDate(date);
+        setCurrentPage(1);
+    };
+
 
 
 
@@ -99,6 +125,19 @@ function AuditLogs() {
 
       {/* Logs Table */}
       <section className="audit-table-section">
+
+          {/* date filter bar */}
+                    
+          <div className='filter-date-container'>
+            <DateRangePicker
+              startDate={startDate}
+              endDate={endDate}
+              onStartDateChange={handleStartDateChange}
+              onEndDateChange={handleEndDateChange}
+            />
+          </div>
+
+        
         {logItems.length > 0 ? (
           <table className="audit-table">
             <thead>

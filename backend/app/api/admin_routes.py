@@ -8,7 +8,8 @@ from app.dependencies.current_user_dependency import get_current_user
 from app.models.user_model import User
 from app.dependencies.rate_limiter_dependency import user_rate_limiter
 from datetime import datetime
-
+from app.schemas.category_schema import CategoryResponse , CreateCategory, UpdateCategory
+from app.dependencies.category_dependency import get_category_service
 
 
 
@@ -44,15 +45,34 @@ def get_audit_logs(actor_id:int | None = Query(None),
 
 
 
-@router.patch("/suspend-all", response_model=list[GetUserResponse],status_code=201, dependencies=[Depends(suspension_for_all_rate_limiter)])
+@router.patch("/suspend-all", response_model=list[GetUserResponse],status_code=200, dependencies=[Depends(suspension_for_all_rate_limiter)])
 def suspend_all( data:SuspendRequest ,service = Depends(get_user_service), current_user : User = Depends(get_current_user)):
     return service.suspend_all_users(actor_id= current_user.id, password = data.password)
 
 
 
-@router.patch("/un-suspend-all", response_model=list[GetUserResponse],status_code=201, dependencies=[Depends(suspension_for_all_rate_limiter)])
+@router.patch("/un-suspend-all", response_model=list[GetUserResponse],status_code=200, dependencies=[Depends(suspension_for_all_rate_limiter)])
 def un_suspend_all(service = Depends(get_user_service), current_user : User = Depends(get_current_user)):
     return service.un_suspend_all_users(actor_id= current_user.id)
+
+
+
+
+@router.post("/create-category", response_model=CategoryResponse, status_code=201)
+def create_category(data : CreateCategory, service = Depends(get_category_service),current_user : User = Depends(get_current_user)):
+    return service.create_category(name = data.name , slug = data.slug, actor_id = current_user.id)
+
+
+
+@router.put("/update-category", response_model=CategoryResponse, status_code=200)
+def update_category(data: UpdateCategory, service = Depends(get_category_service),current_user : User = Depends(get_current_user)):
+    return service.update_category(category_id= data.id, name= data.name , slug = data.slug, actor_id= current_user.id)
+
+
+
+@router.delete("/delete-category/{category_id}",status_code=204)
+def delete_category(category_id: int, service = Depends(get_category_service), current_user : User = Depends(get_current_user)):
+    return service.delete_category(category_id= category_id, actor_id= current_user.id)
 
 
 

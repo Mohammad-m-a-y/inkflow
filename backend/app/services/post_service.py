@@ -77,7 +77,7 @@ class PostService(BaseService):
 
 
     def get_paginated(self, page:int = 1 , page_size:int = 10, author_id:int | None = None,
-                      start_date: datetime | None = None, end_date: datetime | None = None
+                      start_date: datetime | None = None, end_date: datetime | None = None,category_ids: list[int]= None
                       ) -> dict:
         if page < 1 or page_size < 1  :
             raise BadRequestError('page and page size must be greater than 0')
@@ -104,7 +104,15 @@ class PostService(BaseService):
 
 
 
-        items , total = self.repo.get_paginated_posts(author_id=author_id, limit=page_size, offset=offset, start_date=start_date,end_date=end_date)
+        items , total = self.repo.get_paginated_posts(
+            author_id=author_id, 
+            limit=page_size, 
+            offset=offset, 
+            start_date=start_date,
+            end_date=end_date, 
+            category_ids = category_ids
+            )
+        
         if not items :
             return{
             "items": [],

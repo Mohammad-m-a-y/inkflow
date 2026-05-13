@@ -24,7 +24,7 @@ def read_current_user(current_user : User = Depends(get_current_user)):
 
 
 
-@router.put('/me/update', response_model=CurrentUserResponse, status_code=201)
+@router.put('/me/update', response_model=CurrentUserResponse, status_code=200)
 def update(
     username: str | None = Form(None),
     bio: str | None =  Form(None),

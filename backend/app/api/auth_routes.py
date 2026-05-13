@@ -80,12 +80,3 @@ def logout(data: RefreshRequest, token_service = Depends(get_token_service) ):
 
 
 
-
-# ===== test =====
-from app.core.redis_file import redis_client
-
-@router.get("/redis-test")
-def redis_test():
-    redis_client.set("hello", "world")
-    value = redis_client.get("hello")
-    return {"value": value}

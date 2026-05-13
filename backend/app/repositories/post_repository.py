@@ -1,8 +1,9 @@
 from sqlalchemy.orm import  Session , joinedload
 from app.models.post_model import Post
-from sqlalchemy import or_, and_, func ,case 
+from sqlalchemy import or_, and_,case 
 from fuzzywuzzy  import process
 from datetime import datetime
+from app.models.post_category_table import post_categories
 
 
 
@@ -18,14 +19,14 @@ class PostRepository:
         return post
 
     def get_by_id(self, post_id: int ) -> Post | None:
-        return self.db.query(Post).filter(Post.id == post_id).first()
+        return self.db.query(Post).filter(Post.id == post_id).options(joinedload(Post.author) , joinedload(Post.categories)).first()
 
 
-    def get_paginated_posts(self , limit:int, offset: int, author_id:int | None = None, 
+    def get_paginated_posts(self , limit:int, offset: int, author_id:int | None = None, category_ids: list[int]= None, 
                             start_date: datetime | None = None, end_date: datetime | None = None
                             ):
         
-        base_query = self.db.query(Post).options(joinedload(Post.author))
+        base_query = self.db.query(Post).options(joinedload(Post.author) , joinedload(Post.categories))
 
         if author_id is not None :
             base_query = base_query.filter(Post.author_id == author_id)
@@ -37,6 +38,15 @@ class PostRepository:
         elif end_date:
             base_query = base_query.filter(Post.created_at <= end_date)
 
+
+        if category_ids:
+
+            sub_query = (
+                self.db.query(post_categories.c.post_id) 
+                .filter(post_categories.c.category_id.in_(category_ids))
+                .distinct() 
+            )
+            base_query = base_query.filter(Post.id.in_(sub_query))
 
 
         total = base_query.order_by(None).count()

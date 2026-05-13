@@ -1,5 +1,5 @@
 import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css'; // Make sure this CSS is imported
+import 'react-datepicker/dist/react-datepicker.css';  
 import './DateRangePicker.css'
 import { useEffect, useRef, useState } from 'react';
 

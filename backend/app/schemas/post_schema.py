@@ -1,6 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel , Field
 from datetime import datetime
-
+from typing import List
 
 
 class CreatePost(BaseModel):
@@ -15,7 +15,14 @@ class AuthorResponse(BaseModel):
     bio: str | None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
+
+class CategoryResponse(BaseModel):
+    id: int
+    name: str
+
+    class Config:
+        from_attributes = True
 
 
 class PostResponse(BaseModel):
@@ -27,6 +34,7 @@ class PostResponse(BaseModel):
     updated_at: datetime | None = None
     image: str | None
     author: AuthorResponse
+    categories : list[CategoryResponse]
 
     class Config:
         from_attributes = True
@@ -39,3 +47,12 @@ class PaginatedPostResponse(BaseModel):
     page: int
     page_size: int
     total_pages: int
+
+
+
+
+
+
+
+class AddOrRemoveCategoriesToPost(BaseModel):
+    category_ids: List[int] = Field(..., example=[1, 5, 10])

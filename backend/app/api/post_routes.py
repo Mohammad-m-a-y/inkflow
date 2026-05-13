@@ -5,9 +5,10 @@ from app.dependencies.current_user_dependency import get_current_user
 from app.dependencies.post_dependency import get_post_service
 from app.dependencies.role_dependency import require_role
 from app.dependencies.rate_limiter_dependency import user_rate_limiter , ip_rate_limiter
-from app.schemas.comment_schema import CommentCreate, CommentResponse, PaginatedComments
+from app.schemas.comment_schema import CommentCreate, CommentResponse, PaginatedComments, AddOrRemoveCategoriesToPost
 from app.dependencies.comment_dependency import get_comment_service
 from datetime import datetime
+from app.dependencies.category_dependency import get_category_service
 
 
 
@@ -57,7 +58,7 @@ def create_post(
 
 @router.get("/", response_model=PaginatedPostResponse, dependencies=[Depends(get_posts_rate_limiter)] ,status_code=200)
 def get_posts(page: int = Query(1 , ge=1), page_size: int = Query(10, ge=1, le=100),
-              start_date: datetime | None = None, end_date: datetime | None = None,
+              start_date: datetime | None = None, end_date: datetime | None = None,category_ids: list[int] = None,
               author_id: int | None = Query(None), post_service = Depends(get_post_service)
               ):
     return post_service.get_paginated(
@@ -65,7 +66,8 @@ def get_posts(page: int = Query(1 , ge=1), page_size: int = Query(10, ge=1, le=1
         page_size=page_size,
         author_id=author_id,
         start_date=start_date,
-        end_date=end_date
+        end_date=end_date,
+        category_ids=category_ids
     )
 
 
@@ -97,7 +99,7 @@ def get_single_post(post_id: int, post_service = Depends(get_post_service)):
 
 
 
-@router.put("/{post_id}", response_model=PostResponse, status_code=201,
+@router.put("/{post_id}", response_model=PostResponse, status_code=200,
             dependencies=[Depends(update_post_rate_limiter)]
 )
 def update(
@@ -137,6 +139,28 @@ def delete_post(post_id : int, current_user: User = Depends(get_current_user),po
 
 
 
+@router.patch("/{post_id}/add-category", response_model=PostResponse, status_code=200)
+def app_category_to_post(post_id: int, data: AddOrRemoveCategoriesToPost, service= Depends(get_category_service),
+                         current_user: User = Depends(get_current_user)
+                         ):
+    return service.add_category_to_post(post_id= post_id, category_ids= data.category_ids)
+
+
+
+
+@router.patch("/{post_id}/remove-category", response_model=PostResponse,status_code=200)
+def remove_category_from_post(
+    post_id: int,
+    data: AddOrRemoveCategoriesToPost,
+    service=Depends(get_category_service),
+    current_user: User = Depends(get_current_user)
+):
+    return service.remove_category_from_post(
+        post_id=post_id,
+        category_ids=data.category_ids
+    )
+
+
 #================================
 #========== comments ============
 
@@ -155,7 +179,7 @@ def create_comment(post_id: int, data: CommentCreate, service = Depends(get_comm
 
 
 
-@router.get("/{post_id}/comments", response_model= PaginatedComments, dependencies=[Depends(get_post_comments_rate_limiter)])
+@router.get("/{post_id}/comments", response_model= PaginatedComments, dependencies=[Depends(get_post_comments_rate_limiter)],status_code=200)
 def get_post_comments(post_id: int, limit: int = 10, offset: int = 0,service = Depends(get_comment_service)):
     return service.get_post_comments(
         post_id= post_id,

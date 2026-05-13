@@ -26,7 +26,7 @@ router = APIRouter(prefix="/comments", tags=["Comments"])
 
 
 
-@router.put("/{comment_id}", response_model=CommentResponse,dependencies=[Depends(update_comment_rate_limiter)] ,status_code=201)
+@router.put("/{comment_id}", response_model=CommentResponse,dependencies=[Depends(update_comment_rate_limiter)] ,status_code=200)
 def update_comment(comment_id: int, data: CommentCreate,current_user: User = Depends(get_current_user),
                    service = Depends(get_comment_service)
                    ):
@@ -42,7 +42,7 @@ def update_comment(comment_id: int, data: CommentCreate,current_user: User = Dep
 
 
 
-@router.delete("/{comment_id}", response_model= CommentResponse, dependencies=[Depends(delete_comment_rate_limiter)] , status_code=200)
+@router.delete("/{comment_id}", response_model= CommentResponse, dependencies=[Depends(delete_comment_rate_limiter)] , status_code=204)
 def delete_comment(comment_id: int, current_user: User = Depends(get_current_user), service = Depends(get_comment_service)):
     return service.delete_comment(
         user = current_user,

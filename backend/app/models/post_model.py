@@ -4,11 +4,13 @@ from app.models.base_model import Base
 from sqlalchemy.orm import mapped_column,Mapped, relationship
 from sqlalchemy import (Integer, String, DateTime, func, ForeignKey)
 from typing import TYPE_CHECKING
+from app.models.post_category_table import post_categories
+
 
 if TYPE_CHECKING:
     from app.models.user_model import User
     from app.models.comment_model import Comment
-
+    from app.models.category_model import Category
 
 
 
@@ -28,3 +30,8 @@ class Post(Base):
     author: Mapped["User"] = relationship(back_populates="posts")
     comments: Mapped[list["Comment"]] = relationship(back_populates="post", cascade= "all, delete-orphan")
 
+    
+    categories: Mapped[list["Category"]] = relationship(
+        secondary=post_categories,
+        back_populates="posts"
+    )
