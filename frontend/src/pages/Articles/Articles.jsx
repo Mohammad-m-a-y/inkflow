@@ -8,6 +8,7 @@ import Pagination from '../../components/Pagination/Pagination';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import DateRangePicker from '../../components/DateRangePicker/DateRangePicker';
+import CategoryFilter from '../../components/CategoryFilter/CategoryFilter';
 
 
 
@@ -28,74 +29,113 @@ function Articles() {
 
     const { user, logout, loading: authLoading } = useAuth();
 
+    const [selectedCategories, setSelectedCategories] = useState([]);
+    const [categories, setCategories] = useState([])
+
 
     // for date filtering
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
 
 
+const fetchArticles = useCallback(async (page = 1) => {
+    setLoading(true);
+    setError(null);
+    try {
 
-    const fetchArticles = useCallback(async (page = 1) => {
-        setLoading(true);
-        setError(null);
-        try {
+        const queryParams = new URLSearchParams();
 
-            let response;
+        queryParams.append("page", page);
+        queryParams.append("page_size", 12);
 
-            const params = {
-                page: page,
-                page_size: 12,
-            };
-
-
-            if (startDate) {
-                params.start_date = startDate.toISOString();
-            }
-            if (endDate) {
-                params.end_date = endDate.toISOString();
-            }
-
-
-            if (query) {
-
-
-                response = await api.get('/posts/search', {
-                    params: {
-                        ...params,
-                        query: query,
-                    }
-                });
-
-            } else {   // if query dosen't exixt
-
-                params.author_id = authorId
-                response = await api.get('/posts', {
-                    params: params
-                });
-
-            }
-
-
-            setArticlesData(response?.data);
-            console.log(response?.data)
-
-            if (authorId) {
-                const authorRes = await api.get(`/users/${authorId}`)
-                setAuthor(authorRes?.data)
-            }
-
-        } catch (err) {
-            console.error("Failed to fetch articles:", err);
-            setError("Failed to load articles. Please try again later.");
-        } finally {
-            setLoading(false);
+        if (startDate) {
+            queryParams.append("start_date", startDate.toISOString());
         }
-    }, [authorId, query, startDate, endDate]);
+
+        if (endDate) {
+            queryParams.append("end_date", endDate.toISOString());
+        }
+
+        // Correctly append each category ID
+        if (selectedCategories.length > 0) {
+            selectedCategories.forEach(cat => {
+                queryParams.append("category_ids", cat.id);
+            });
+        }
+
+        if (authorId) {
+            queryParams.append("author_id", authorId);
+        }
+
+        let url = `/posts?${queryParams.toString()}`;
+        let response;
+
+        if (query) {
+
+            const searchParams = new URLSearchParams();
+            searchParams.append("query", query); 
+            
+            queryParams.forEach((value, key) => {
+                if (!searchParams.has(key)) { 
+                    searchParams.append(key, value);
+                }
+            });
+            
+            url = `/posts/search?${searchParams.toString()}`;
+            
+            response = await api.get(url); 
+
+        } else {
+            response = await api.get(url); 
+        }
+
+        setArticlesData(response?.data);
+
+ 
+        if (authorId) {
+            const authorRes = await api.get(`/users/${authorId}`);
+            setAuthor(authorRes?.data);
+        }
+
+    } catch (err) {
+        console.error("Failed to fetch articles:", err);
+        if (err.response && err.response.status === 422) {
+            setError("Validation error. Please check your filters or try again.");
+        } else {
+            setError("Failed to load articles. Please try again later.");
+        }
+    } finally {
+        setLoading(false);
+    }
+}, [authorId, query, startDate, endDate, selectedCategories]);
 
 
     useEffect(() => {
         fetchArticles(currentPage);
-    }, [currentPage, fetchArticles, query, startDate, endDate]);
+    }, [currentPage, fetchArticles]);
+
+
+
+
+
+
+    useEffect(() => {
+        const fetchCategories = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const response = await api.get("/posts/categories");
+                setCategories(response.data);
+            } catch (err) {
+                console.error("Failed to fetch categories:", err);
+                setError(err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCategories();
+    }, []);
 
 
 
@@ -204,7 +244,7 @@ function Articles() {
     let heroTitle = "Inkflow Articles";
 
     if (authorId) {
-        heroTitle = `Articles by ${author.username || 'Unknown Author'}`;
+        heroTitle = `Articles by ${author?.username || 'Unknown Author'}`;
     }
 
     if (query && articlesData.items.length) {
@@ -235,15 +275,28 @@ function Articles() {
             <section className="articles-list-section">
 
                 {/* date filter bar */}
-                    
-                 <div className='filter-date-container'>
-                 <DateRangePicker
-                    startDate={startDate}
-                    endDate={endDate}
-                    onStartDateChange={handleStartDateChange}
-                    onEndDateChange={handleEndDateChange}
-                 />
+
+                <div className='articles-filter-container'>
+                    <DateRangePicker
+                        startDate={startDate}
+                        endDate={endDate}
+                        onStartDateChange={handleStartDateChange}
+                        onEndDateChange={handleEndDateChange}
+                    />
+
+                    {/* category filter */}
+
+                    <CategoryFilter
+                        selectedCategories={selectedCategories}
+                        onCategoryChange={setSelectedCategories}
+                        categories={categories.items}
+                    />
+
+
                 </div>
+
+
+
 
 
                 {/* article cards */}

@@ -1,6 +1,7 @@
 from pydantic import BaseModel , Field
 from datetime import datetime
-from typing import List
+from typing import List, Optional
+from fastapi import  Query 
 
 
 class CreatePost(BaseModel):
@@ -50,6 +51,13 @@ class PaginatedPostResponse(BaseModel):
 
 
 
+class PostQuery(BaseModel):
+    page: int = Query(1, ge=1)
+    page_size: int = Query(10, ge=1, le=100)
+    start_date: Optional[datetime] = None
+    end_date: Optional[datetime] = None
+    category_ids: Optional[List[int]] = None
+    author_id: Optional[int] = None
 
 
 

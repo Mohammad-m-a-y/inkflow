@@ -2,10 +2,11 @@
 from sqlalchemy.orm import Session
 from app.repositories.category_repository import CategoryRepository
 from app.models.category_model import Category
-from app.exceptions import BadRequestError, NotFoundError  
-from app.repositories.post_repository import PostRepository
+from app.exceptions.custom import BadRequestError, NotFoundError 
+
 from app.services.base_service import BaseService
 from app.core.audit_log_decorator import audit_log
+
 
 
 
@@ -48,10 +49,10 @@ class CategoryService(BaseService):
     
 
     # must be changed
-    def get_all_categories(self) -> tuple[list[Category], int]:
-        categories = self.repo.get_all() 
-        total = len(categories) 
-        return categories, total
+    def get_all_categories(self) :
+        categories = self.repo.get_all()
+
+        return {"items" : categories}
 
     @audit_log("update_category", target_getter= lambda updated_category:f"category: {updated_category.id}")
     def update_category(self, category_id: int,actor_id :int, **kwargs) -> Category:
@@ -89,68 +90,4 @@ class CategoryService(BaseService):
         
 
     
- 
-    #========= connection between posts and categories========
-    #=========================================================
-    def add_category_to_post(self, post_id: int, category_ids: list[int]):
- 
-        if not category_ids:
-            raise BadRequestError("category_ids required")
-        
 
-        post_repo = PostRepository(self.db)
-        post = post_repo.get_by_id(post_id)
-
-        if not post:
-            raise NotFoundError(f"Post with id {post_id} not found")
-
-        for cat_id in set(category_ids):
-            category = self.repo.get_by_id(cat_id)
-
-            if not category:
-                raise NotFoundError(f"Category with id {cat_id} not found")
-
-            if category not in post.categories:
-                post.categories.append(category)
-
-        try:
-            self.db.commit()
-            self.db.refresh(post)
-            return post
-        except Exception as e:
-            self.db.rollback()
-            raise Exception(f"Failed to add category to post: {e}") 
-
-
-
-    def remove_category_from_post(self, post_id: int,  category_ids: list[int]):
-            
-        if not category_ids:
-            raise BadRequestError("category_ids required")
-    
-        post_repo = PostRepository(self.db)
-        post = post_repo.get_by_id(post_id)
-
-        if not post:
-            raise NotFoundError(f"Post with id {post_id} not found")
-        
-
-
-        for cat_id in set(category_ids):
-            category = self.repo.get_by_id(cat_id)
-
-            if not category:
-                raise NotFoundError(f"Category with id {cat_id} not found")
-                
-            if category in post.categories:
-                post.categories.remove(category)
-
-
-        try:
-               
-            self.db.commit()
-            self.db.refresh(post)
-            return post
-        except Exception as e:
-            self.db.rollback()
-            raise Exception(f"Failed to remove category from post: {e}")

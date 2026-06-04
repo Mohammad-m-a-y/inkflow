@@ -10,9 +10,9 @@ class Settings(BaseSettings):
     )
 
     # app
-    APP_NAME: str = "TodoApp"
+    APP_NAME: str = "INKflow"
     ENV: str = "development"
-    DEBUG: bool = False
+    DEBUG: bool = True
 
     # database
     DATABASE_URL: str = 'postgresql://postgres:1984@localhost:5432/inkflow_db'

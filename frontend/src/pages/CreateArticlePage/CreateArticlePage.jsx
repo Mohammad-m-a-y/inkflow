@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api/axios";
 import ConfirmationModal from "../../components/ConfirmationModal/ConfirmationModal";
 import { getImageUrl } from "../../config/config";
+import ArticleCategoriesManager from "../../components/ArticleCategoriesManager/ArticleCategoriesManager";
 
 
 
@@ -26,6 +27,8 @@ export default function CreateArticlePage() {
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [categories, setCategories] = useState(null)
 
   const navigate = useNavigate()
 
@@ -54,16 +57,17 @@ export default function CreateArticlePage() {
           const articleResponse = await api.get(`/posts/${articleId}`);
           setTitle(articleResponse.data.title);
 
-
           if (editor && articleResponse.data.content) {
 
             editor.commands.setContent(articleResponse.data.content, false, { preserveWhitespace: true });
 
           }
 
+          setSelectedCategories(articleResponse.data.categories)
+
           if (articleResponse.data.image) {
             setExistingImage(getImageUrl(articleResponse.data.image));
-             
+
           } else {
             setExistingImage(null);
           }
@@ -83,6 +87,31 @@ export default function CreateArticlePage() {
 
     fetchArticleAndSetContent();
   }, [articleId, editor]);
+
+
+  useEffect(() => {
+
+    const fetchCategories = async () => {
+
+      if (categories === null && !error) {
+
+        setLoading(true);
+        setError(null);
+        try {
+          const response = await api.get("/posts/categories");
+          setCategories(response.data);
+        } catch (err) {
+          console.error("Failed to fetch categories:", err);
+          setError(err);
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchCategories();
+  }, [categories, error]);
+
 
 
 
@@ -166,6 +195,8 @@ export default function CreateArticlePage() {
       formData.append("title", title);
       formData.append("content", articleContent);
 
+      const categoryIds = selectedCategories.map((cat) => cat.id);
+
       if (image) {
         formData.append("image", image);
       }
@@ -178,9 +209,20 @@ export default function CreateArticlePage() {
           headers: { "Content-Type": "multipart/form-data" },
         });
 
+        //  category request
+
+
+        await api.put(`/posts/${articleId}/categories`, {
+          category_ids: categoryIds
+        })
+
         navigate(`/articles/${articleId}`);
         alert("Article updated successfully.");
       } else {
+
+        categoryIds.forEach((id) => {
+          formData.append("category_ids", id);
+        });
 
         await api.post("/posts/create", formData, {
           headers: { "Content-Type": "multipart/form-data" },
@@ -190,6 +232,8 @@ export default function CreateArticlePage() {
         alert("Article published successfully.");
 
       }
+
+
       setModal(false);
     } catch (err) {
       console.error("Error submitting article:", err);
@@ -291,6 +335,15 @@ export default function CreateArticlePage() {
             <EditorContent editor={editor} />
           </div>
 
+
+          <ArticleCategoriesManager
+            allCategories={categories?.items}
+            selectedCategories={selectedCategories}
+            setSelectedCategories={setSelectedCategories}
+          />
+
+
+
           <label className="form-label">cover image</label>
           <div className="image-upload-wrapper">
             <input
@@ -305,10 +358,10 @@ export default function CreateArticlePage() {
 
                 {image && (
                   <img
-                  src={URL.createObjectURL(image)}
-                  alt="preview"
-                  className="preview-image"
-                />
+                    src={URL.createObjectURL(image)}
+                    alt="preview"
+                    className="preview-image"
+                  />
                 )}
 
                 {existingImage && (

@@ -22,6 +22,17 @@ class UpdateCategory(BaseModel):
 class CategoryResponse(BaseModel):
     id: int
     name: str
+    slug : str
+    posts_count: int | None = None
+
+    class Config:
+        from_attributes = True
+
+
+
+
+class GetAllCategoriesResponse(BaseModel):
+    items: list[CategoryResponse]
 
     class Config:
         from_attributes = True

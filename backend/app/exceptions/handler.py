@@ -67,7 +67,7 @@ async def unhandled_exception_handler(
 ):
     trace_id = str(uuid.uuid4())
 
-    logger.exception(f"[{trace_id}] Unhandled exception")
+    logger.exception(f"[{trace_id}] Unhandled exception: {exc}")
 
     return JSONResponse(
         status_code=500,

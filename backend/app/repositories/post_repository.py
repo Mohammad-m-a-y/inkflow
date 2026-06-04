@@ -7,6 +7,8 @@ from app.models.post_category_table import post_categories
 
 
 
+
+
 class PostRepository:
     def __init__(self,db:Session):
         self.db = db
@@ -39,7 +41,7 @@ class PostRepository:
             base_query = base_query.filter(Post.created_at <= end_date)
 
 
-        if category_ids:
+        if category_ids is not None:
 
             sub_query = (
                 self.db.query(post_categories.c.post_id) 

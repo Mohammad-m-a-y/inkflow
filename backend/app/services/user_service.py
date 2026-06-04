@@ -3,12 +3,11 @@ from sqlalchemy.exc import IntegrityError
 from app.repositories.user_repository import UserRepository
 from app.models.user_model import User
 from app.exceptions.custom import (BadRequestError, NotFoundError, ConflictError, UnauthorizedError)
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.services.base_service import BaseService
 from app.core.audit_log_decorator import audit_log
 from app.services.email_verification_service import EmailVerificationService
 import math
-from app.core.security import verify_password
 from app.core.image import save_image, delete_image
 from fastapi import File, UploadFile
 
@@ -69,7 +68,7 @@ class UserService(BaseService):
         if not updated_user :
             raise BadRequestError("User not found.")
         
-        if username and username != updated_user .username:
+        if username and username != updated_user.username:
             existing_user = self.repo.get_by_username(username=username)
             if existing_user:
                 raise ConflictError("This username already exists.")

@@ -37,7 +37,7 @@
     overflow: visible;
     transform: translateY(-10px);
     transition: all 0.25s ease;
-    z-index: 1000;
+    z-index: 100;
 }
 
 .date-filter-dropdown.open {
@@ -129,7 +129,7 @@
 
 /* Ensure the calendar popup is on top */
 .react-datepicker-popper {
-    z-index: 2000 !important; /* High z-index */
+    z-index: 200 !important; /* High z-index */
 }
 
 /* Optional: Adjust trigger button text based on state */
@@ -142,3 +142,11 @@
 }
 
 
+
+
+
+@media (min-width: 340px) and (max-width: 400px) {
+    .date-filter-trigger{
+        font-size: 0.7em;
+    }
+}

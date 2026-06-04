@@ -1,15 +1,16 @@
-from fastapi import APIRouter, Depends, Query, File, UploadFile, Form
+from fastapi import APIRouter, Depends, Query, File, UploadFile, Form  
 from app.models import User
-from app.schemas.post_schema import PostResponse, PaginatedPostResponse
+from app.schemas.post_schema import PostResponse, PaginatedPostResponse, AddOrRemoveCategoriesToPost  
 from app.dependencies.current_user_dependency import get_current_user
 from app.dependencies.post_dependency import get_post_service
 from app.dependencies.role_dependency import require_role
 from app.dependencies.rate_limiter_dependency import user_rate_limiter , ip_rate_limiter
-from app.schemas.comment_schema import CommentCreate, CommentResponse, PaginatedComments, AddOrRemoveCategoriesToPost
+from app.schemas.comment_schema import CommentCreate, CommentResponse, PaginatedComments
 from app.dependencies.comment_dependency import get_comment_service
 from datetime import datetime
 from app.dependencies.category_dependency import get_category_service
-
+from app.schemas.category_schema import GetAllCategoriesResponse
+from typing import List, Optional
 
 
 
@@ -40,6 +41,7 @@ def create_post(
     title: str = Form(...),
     content: str = Form(...),
     image: UploadFile | None = File(None),
+    category_ids: list[int] | None = Form(None),
     current_user: User = Depends(get_current_user),
     post_service = Depends(get_post_service)
 ):
@@ -49,18 +51,29 @@ def create_post(
         title=title,
         content=content,
         actor_id = current_user.id,
-        image = image
+        image = image,
+        category_ids = category_ids
     )
 
 
 
 
 
-@router.get("/", response_model=PaginatedPostResponse, dependencies=[Depends(get_posts_rate_limiter)] ,status_code=200)
-def get_posts(page: int = Query(1 , ge=1), page_size: int = Query(10, ge=1, le=100),
-              start_date: datetime | None = None, end_date: datetime | None = None,category_ids: list[int] = None,
-              author_id: int | None = Query(None), post_service = Depends(get_post_service)
-              ):
+@router.get("/", response_model=PaginatedPostResponse, dependencies=[Depends(get_posts_rate_limiter)], status_code=200)
+def get_posts(
+    page: int = Query(1, ge=1),  
+    page_size: int = Query(10, ge=1, le=100),  
+    start_date: Optional[datetime] = Query(None),  
+    end_date: Optional[datetime] = Query(None), 
+    category_ids: Optional[List[int]] = Query(None),  
+    author_id: Optional[int] = Query(None), 
+    post_service = Depends(get_post_service)
+):
+    print("*" * 200)
+    print("CATEGORY IDS:", category_ids) 
+    print("START DATE:", start_date)
+    print("END DATE:", end_date)
+    print("*" * 200)
     return post_service.get_paginated(
         page=page,
         page_size=page_size,
@@ -72,18 +85,41 @@ def get_posts(page: int = Query(1 , ge=1), page_size: int = Query(10, ge=1, le=1
 
 
 
+# @router.get("/", response_model=PaginatedPostResponse, dependencies=[Depends(get_posts_rate_limiter)] ,status_code=200)
+# def get_posts(page: int = Form(1 , ge=1), page_size: int = Form(10, ge=1, le=100),
+#               start_date: datetime | None = Form(None), end_date: datetime | None = Form(None),category_ids: list[int] | None= Form(None),
+#               author_id: int | None = Form(None), post_service = Depends(get_post_service)
+#               ):
+    
+
+#     return post_service.get_paginated(
+#         page=page,
+#         page_size=page_size,
+#         author_id=author_id,
+#         start_date=start_date,
+#         end_date=end_date,
+#         category_ids=category_ids
+#     )
+
 
 
 
 @router.get("/search", response_model=PaginatedPostResponse, status_code=200, dependencies=[Depends(search_post_rate_limiter)]) 
 def search_posts_endpoint(
     query: str = Query(..., description="The search query for posts"),
-    page: int = Query(1, gt=0, description="Page number"),
-    page_size: int = Query(10, gt=0, le=100, description="Number of posts per page"),
+    page: int = Query(1, ge=1),  
+    page_size: int = Query(10, ge=1, le=100),
     post_service = Depends(get_post_service)
 ):
     return post_service.search_post(query=query, page=page, page_size=page_size )
 
+
+
+
+
+@router.get("/categories", response_model=GetAllCategoriesResponse, status_code=200)
+def get_categories(service=Depends(get_category_service)):
+    return service.get_all_categories()
 
 
 
@@ -139,25 +175,17 @@ def delete_post(post_id : int, current_user: User = Depends(get_current_user),po
 
 
 
-@router.patch("/{post_id}/add-category", response_model=PostResponse, status_code=200)
-def app_category_to_post(post_id: int, data: AddOrRemoveCategoriesToPost, service= Depends(get_category_service),
-                         current_user: User = Depends(get_current_user)
-                         ):
-    return service.add_category_to_post(post_id= post_id, category_ids= data.category_ids)
-
-
-
-
-@router.patch("/{post_id}/remove-category", response_model=PostResponse,status_code=200)
-def remove_category_from_post(
+@router.put("/{post_id}/categories", response_model=PostResponse, status_code=200)
+def sync_categories(
     post_id: int,
     data: AddOrRemoveCategoriesToPost,
-    service=Depends(get_category_service),
+    service=Depends(get_post_service),
     current_user: User = Depends(get_current_user)
 ):
-    return service.remove_category_from_post(
+    return service.sync_post_categories(
         post_id=post_id,
-        category_ids=data.category_ids
+        category_ids=data.category_ids,
+        user=current_user
     )
 
 

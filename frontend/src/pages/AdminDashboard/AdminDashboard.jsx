@@ -8,6 +8,7 @@ import ArticleTable from "./ArticleTable";
 import PasswordConfirmationModal from "../../components/ConfirmationModal/PasswordConfirmationModal";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBars } from "@fortawesome/free-solid-svg-icons";
+import AdminDashboardCategory from "../../components/AdminDashboardCategory/AdminDashboardCategory";
 
 
 
@@ -21,6 +22,7 @@ const AdminDashboard = () => {
   const [modalText, setModalText] = useState(null);
   const [articles, setArticles] = useState(null);
   const [suspendedAuthors, setSuspendedAuthors] = useState(0)
+  const [categories, setCategories] = useState(null)
 
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -71,11 +73,36 @@ const AdminDashboard = () => {
 
     }
 
-
     fetchArticles()
 
   }, [])
 
+
+
+   useEffect(() => {
+
+    const fetchCategories = async () => {
+      
+      if (categories === null && !error) {
+
+        setLoading(true);
+        setError(null);
+        try {
+          const response = await api.get("/posts/categories");
+          setCategories(response.data);  
+        } catch (err) {
+          console.error("Failed to fetch categories:", err);
+          setError(err);
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchCategories();
+  }, [categories, error]); 
+
+  
 
 
 
@@ -229,7 +256,7 @@ const AdminDashboard = () => {
           <Link to="/authors">Authors</Link>
           <Link to='/authors/suspended-authors'>Suspended Authors</Link>
           <Link to='/admin/audit-logs'>Audit Logs</Link>
-          <Link onClick={handleLogout}>Logout</Link>
+          <button onClick={handleLogout}>Logout</button>
           <Link onClick={handleActiveEmergencySuspension}>Active Emergency Suspension</Link>
         </nav>
       </aside>
@@ -288,6 +315,11 @@ const AdminDashboard = () => {
             <button className="btn-unsuspend-all" onClick={handleUnSuspendAll}>Unsuspend All Users</button>
           </section>
         )}
+
+
+        {/* categories */}
+        <AdminDashboardCategory data={categories?.items}/>
+
 
 
         {/* Article Table */}

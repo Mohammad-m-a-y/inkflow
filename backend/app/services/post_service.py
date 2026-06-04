@@ -9,6 +9,8 @@ from app.core.audit_log_decorator import audit_log
 from app.core.image import save_image, delete_image
 from fastapi import File, UploadFile
 from datetime import datetime
+from app.repositories.category_repository import CategoryRepository
+
 
 
 
@@ -17,10 +19,12 @@ class PostService(BaseService):
         super().__init__(db)
         self.repo = PostRepository(db)
         self.user_repo = UserRepository(db)
+        self.cat_repo = CategoryRepository(db)
 
 
     @audit_log("create_post", target_getter= lambda post:f"post: {post.id}")
-    def create_post(self,title: str, content: str, actor_id:int, image: str = None):
+    def create_post(self,title: str, content: str, actor_id:int, image: UploadFile | None = None,category_ids: list[int] | None = None):
+
         if not title or not content or not actor_id:
             raise BadRequestError('title , content and author id are required')
 
@@ -35,6 +39,16 @@ class PostService(BaseService):
 
         try:
             post = self.repo.create(title=title, content=content, author_id=actor_id, image = image_path )
+
+            if category_ids is not None:
+                category_ids = list(set(category_ids))
+                categories = self.cat_repo.get_by_ids(category_ids)
+
+                if len(categories) != len(category_ids):
+                    raise NotFoundError("One or more categories not found")
+
+                post.categories.extend(categories)
+
             self.db.commit()
             self.db.refresh(post)
             return post
@@ -79,6 +93,8 @@ class PostService(BaseService):
     def get_paginated(self, page:int = 1 , page_size:int = 10, author_id:int | None = None,
                       start_date: datetime | None = None, end_date: datetime | None = None,category_ids: list[int]= None
                       ) -> dict:
+        
+
         if page < 1 or page_size < 1  :
             raise BadRequestError('page and page size must be greater than 0')
 
@@ -91,16 +107,16 @@ class PostService(BaseService):
         offset = (page - 1) * page_size
 
 
-        if isinstance(start_date, str):
-            try:
-                start_date = datetime.fromisoformat(start_date)
-            except ValueError:
-                raise BadRequestError("Invalid start_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
-        if isinstance(end_date, str):
-            try:
-                end_date = datetime.fromisoformat(end_date)
-            except ValueError:
-                raise BadRequestError("Invalid end_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
+        # if isinstance(start_date, str):
+        #     try:
+        #         start_date = datetime.fromisoformat(start_date)
+        #     except ValueError:
+        #         raise BadRequestError("Invalid start_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
+        # if isinstance(end_date, str):
+        #     try:
+        #         end_date = datetime.fromisoformat(end_date)
+        #     except ValueError:
+        #         raise BadRequestError("Invalid end_date format. Please use YYYY-MM-DD HH:MM:SS or similar ISO format.")
 
 
 
@@ -205,6 +221,59 @@ class PostService(BaseService):
         except Exception:
             self.db.rollback()
             raise
+
+
+
+
+    def sync_post_categories(self, post_id: int, category_ids: list[int], user: User):
+
+        if category_ids is None:
+            raise BadRequestError("category_ids required")
+
+        if not user:
+            raise UnauthorizedError('access denied')
+
+        post = self.repo.get_by_id(post_id)
+
+        if not post:
+            raise NotFoundError(f"Post with id {post_id} not found")
+    
+        if user.id != post.author_id:
+            raise UnauthorizedError("access denied")
+
+   
+        category_ids = list(set(category_ids))
+ 
+        categories = self.cat_repo.get_by_ids(category_ids)
+        if len(categories) != len(category_ids):
+            raise NotFoundError("One or more categories not found")
+
+ 
+        current_categories = {c.id: c for c in post.categories}
+
+ 
+        desired_categories = {c.id: c for c in categories}
+ 
+        for cat_id, category in current_categories.items():
+            if cat_id not in desired_categories:
+                post.categories.remove(category)
+
+ 
+        for cat_id, category in desired_categories.items():
+            if cat_id not in current_categories:
+                post.categories.append(category)
+
+        try:
+            self.db.commit()
+            self.db.refresh(post)
+            return post
+        except Exception as e:
+            self.db.rollback()
+            raise Exception(f"Failed to sync categories: {e}")
+
+
+
+
 
     @audit_log("delete_post", target_getter=lambda post_id : f"post: {post_id}")
     def delete_post(self, post_id: int, current_user: User,actor_id:int = None):

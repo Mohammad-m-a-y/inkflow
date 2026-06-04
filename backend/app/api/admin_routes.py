@@ -14,6 +14,7 @@ from app.dependencies.category_dependency import get_category_service
 
 
 
+
 get_logs_rate_limiter = user_rate_limiter(prefix="get_users",limit= 100, window=60)
 delete_log_rate_limiter = user_rate_limiter(prefix="delete_post",limit= 10, window=60)
 make_admin_rate_limiter = user_rate_limiter(prefix="delete_post",limit= 7, window=60)

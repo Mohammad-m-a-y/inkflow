@@ -241,13 +241,29 @@ function ArticleDisplayPage() {
               imageClass="author-profile-spotlight-image-article"
             />
             <h3 className="author-name-article-page">{article.author.username}</h3>
-            <p className="author-bio-article-page">{article.author.bio ? article.author.bio : BASE_BIO_TEXT}</p>
+            <p className="author-bio-article-page">{article?.author?.bio ? article.author.bio : BASE_BIO_TEXT}</p>
             <Link className="author-link-article-page" to={`/authors/${article.author.id}/profile`}>View Profile →</Link>
           </div>
 
 
           {/* Other Articles by the Author */}
           {OtherArticles.length > 0 && <OtherArticles articles={otherArticles} />}
+
+          {/* categories */}
+
+          <div className='article-display-categories-container'>
+            <h3>Categories</h3>
+            <div className='article-display-categories-box'>
+
+              {article?.categories.length > 0 ? (
+                article.categories.map((cat) => <span key={cat.id}>{cat.name}</span>)
+
+              ) :(
+                 <p>No category added!</p>
+              )}
+
+            </div>
+          </div>
 
 
         </aside>
