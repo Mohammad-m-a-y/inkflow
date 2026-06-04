@@ -1,8 +1,9 @@
 import './home.css';
-
+import homepageaboutsection  from "../../assets/images/homepageaboutsection.png" 
 
 
 export default function AboutSection(){
+    const image = homepageaboutsection;
 
     return(
         
@@ -22,7 +23,7 @@ export default function AboutSection(){
 
   <div className="about-image-container">
     <img 
-      src="/images/about-illustration.svg" 
+      src={image}
       alt="About Inkflow" 
       className="about-image"
     />

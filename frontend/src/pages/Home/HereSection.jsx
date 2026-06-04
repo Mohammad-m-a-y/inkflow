@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import './home.css';
+import homepageheresection  from "../../assets/images/homepageheresection.svg" 
 
 
 export default function HereSection(){
+
+    const image = homepageheresection;
 
     return(
               
@@ -24,9 +27,8 @@ export default function HereSection(){
                   </div>
                 </div>
                 <div className="hero-image-container">
-                  {/* می‌تونید اینجا یه تصویر یا انیمیشن مرتبط قرار بدید */}
-                  {/* مثلاً یه تصویر از قلم و جوهر یا جریان نور */}
-                  <img  alt="Inkflow Hero" className="hero-illustration" />
+
+                  <img  alt="Inkflow Hero" className="hero-illustration" src={image} />
                 </div>
               </section>
         

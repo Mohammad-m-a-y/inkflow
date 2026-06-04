@@ -86,7 +86,7 @@
 }
 
 .hero-illustration {
-  max-width: 100%;
+  max-width: 95%;
   height: auto;
   animation: float 4s ease-in-out infinite; 
 }
@@ -148,13 +148,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 70px 50px;
+  padding: 50px 50px;
   background: #ffffff;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  flex-direction: column;
 }
 
 .about-content {
-  max-width: 55%;
+  max-width: 70%;
 }
 
 .about-title {
@@ -170,7 +171,7 @@
 }
 
 .about-description {
-  font-size: 1.2em;
+  font-size: 1.3em;
   color: #444;
   line-height: 1.7;
   margin-bottom: 15px;
@@ -178,7 +179,7 @@
 }
 
 .about-image-container {
-  width: 38%;
+  width: 30%;
   display: flex;
   justify-content: center;
   align-items: center;

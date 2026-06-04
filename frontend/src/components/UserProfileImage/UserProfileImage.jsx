@@ -1,4 +1,4 @@
-import defaultprofileimage from"../../assets/images/defaultprofileimage.png" 
+import defaultprofileimage from "../../assets/images/defaultprofileimage.png" 
 import { getImageUrl } from "../../config/config";
 
 
